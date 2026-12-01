@@ -3,6 +3,7 @@ import {
   FiEye,
   FiEyeOff,
   FiMail,
+  FiPause,
   FiRefreshCw,
   FiSearch,
   FiTrash2,
@@ -20,6 +21,7 @@ import {
   Button,
   Input,
   Loader,
+  SummaryCard,
   TransparentButton,
   TransparentGreenButton,
 } from "@/components/ui";
@@ -353,6 +355,19 @@ function App() {
             campaign availability from one reusable table.
           </p>
         </header>
+
+        <section
+          aria-label="Donation summary"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <SummaryCard
+            color="#14532d"
+            icon={<FiPause aria-hidden="true" />}
+            title="On Holdsssss"
+            number="₹273.98sss"
+            description="1 Earningss"
+          />
+        </section>
 
         <DataTable
           columns={campaignColumns}

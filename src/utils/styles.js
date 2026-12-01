@@ -280,4 +280,16 @@ export const emptyStateStyles = {
   label: "text-body text-[var(--color-text-secondary)]",
 };
 
+export const summaryCardStyles = {
+  card: "group relative flex min-w-0 min-h-[6.5rem] flex-col justify-between overflow-hidden rounded-xl border border-gray-200/80 bg-[var(--color-surface)] px-3.5 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.035)] transition-all duration-200 hover:border-[var(--color-primary-light)] hover:shadow-[0_5px_14px_rgba(21,128,61,0.08)]",
+  header: "flex min-w-0 items-start justify-between gap-2",
+  title: "min-w-0 truncate text-small font-semibold text-[var(--color-text-secondary)]",
+  iconWrapper:
+    "absolute right-0 top-0 flex size-9 items-center justify-center rounded-bl-xl rounded-tr-xl text-white",
+  icon: "inline-flex items-center justify-center [&>svg]:size-4",
+  value:
+    "mt-1 truncate text-heading-3 font-bold tracking-tight text-[var(--color-primary-dark)]",
+  description: "mt-1 line-clamp-1 text-small text-[var(--color-text-secondary)]",
+};
+
 export const cx = (...classNames) => classNames.filter(Boolean).join(" ");
