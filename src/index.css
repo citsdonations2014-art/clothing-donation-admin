@@ -19,6 +19,30 @@ body {
   margin: 0;
 }
 
+:root {
+  /* Brand */
+  --color-primary: #15803d;
+  --color-primary-hover: #166534;
+  --color-primary-dark: #14532d;
+  --color-primary-light: #dcfce7;
+
+  /* Text */
+  --color-text: #090a0efb;
+  --color-text-secondary: #6b7280;
+  --color-placeholder: #9ca3af;
+
+  /* Surface */
+  --color-background: #f9fafb;
+  --color-surface: #ffffff;
+
+  /* Form fields */
+  --border: #d1d5db;
+  --focus: #15803d;
+  --error: #dc2626;
+  --success: #16a34a;
+  --disabled-bg: #f3f4f6;
+}
+
 /* Responsive vertical spacing utilities */
 @utility padding-top-sm {
   @apply pt-2 sm:pt-3 md:pt-4 lg:pt-5;
@@ -84,3 +108,4 @@ body {
     width: min(100% - 48px, 1677px);
   }
 }
+
