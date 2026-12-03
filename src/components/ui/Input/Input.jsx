@@ -95,6 +95,7 @@ const Input = forwardRef(function Input(
     maxLength,
     showLengthCount = true,
     enforceMaxLength = true,
+    digitsOnly = false,
     minLength,
     min,
     max,
@@ -168,9 +169,19 @@ const Input = forwardRef(function Input(
   const handleChange = (event) => {
     const target = event.currentTarget;
 
+    if (digitsOnly && target.type !== "checkbox") {
+      const sanitizedValue = target.value.replace(/\D/g, "");
+
+      if (target.value !== sanitizedValue) {
+        target.value = sanitizedValue;
+      }
+    }
+
     const nextValue =
       target.type === "checkbox" ? target.checked : target.value;
+
     if (value === undefined) setInternalValue(nextValue);
+
     onChange?.(event);
   };
 

@@ -1,30 +1,111 @@
-import { Button, Input } from "@/components/ui";
+import { Button, Input, useToast } from "@/components/ui";
+import { useEffect, useRef } from "react";
 import { useFormik } from "formik";
+import { useDispatch, useSelector } from "react-redux";
 import { ReactIcons } from "@/utils/icons.js";
 import { loginValidationSchema } from "@/_helpers/ValidationSchema.js";
 import logo from "../../assets/image/png/logo.png";
+import { clearAuthStatus, loginUser } from "@/redux";
 
 const { Email, Password } = ReactIcons;
 
 function Login() {
+  const dispatch = useDispatch();
+  const toast = useToast();
+  const searchParams = new URLSearchParams(window.location.search);
+  const accountCreated = searchParams.has("registered");
+  const passwordReset = searchParams.has("password-reset");
+  const handledRouteMessage = useRef(false);
+  const { isLoading, isSuccess, error, successMessage } = useSelector(
+    (state) => state.auth,
+  );
+
+  useEffect(() => {
+    if (accountCreated || passwordReset) {
+      if (handledRouteMessage.current) return;
+      handledRouteMessage.current = true;
+
+      toast.success(
+        accountCreated
+          ? "Your account was created. Please sign in."
+          : "Your password was reset. Please sign in.",
+      );
+      dispatch(clearAuthStatus());
+
+      const url = new URL(window.location.href);
+      url.searchParams.delete("registered");
+      url.searchParams.delete("password-reset");
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+      return;
+    }
+
+    if (!isSuccess) return;
+
+    toast.success(successMessage || "Signed in successfully.");
+    dispatch(clearAuthStatus());
+  }, [
+    accountCreated,
+    dispatch,
+    isSuccess,
+    passwordReset,
+    successMessage,
+    toast,
+  ]);
+
   const formik = useFormik({
     initialValues: { identifier: "", password: "" },
     validationSchema: loginValidationSchema,
-    onSubmit: (_values, { setSubmitting }) => {
-      setSubmitting(false);
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        await dispatch(loginUser(values)).unwrap();
+        resetForm();
+      } catch {
+        // The rejected thunk keeps the API message in Redux.
+      }
     },
   });
 
   const fieldProps = (name) => ({
     name,
     value: formik.values[name],
-    onChange: formik.handleChange,
+    onChange: (event) => {
+      if (error || isSuccess) dispatch(clearAuthStatus());
+      formik.handleChange(event);
+    },
     onBlur: formik.handleBlur,
     error:
       formik.touched[name] && formik.errors[name]
         ? formik.errors[name]
-        : undefined,
+        : error?.fieldErrors?.[name],
   });
+
+  const fieldErrorNames = Object.keys(error?.fieldErrors ?? {});
+  const hasKnownFieldErrors = fieldErrorNames.some((name) =>
+    Object.hasOwn(formik.values, name),
+  );
+  const showGeneralError =
+    error?.message &&
+    !(hasKnownFieldErrors && (error.status === 400 || error.status === 422));
+
+  useEffect(() => {
+    if (!showGeneralError) return;
+
+    toast.error(error.message);
+    if (!hasKnownFieldErrors) dispatch(clearAuthStatus());
+  }, [dispatch, error?.message, hasKnownFieldErrors, showGeneralError, toast]);
+
+  const handleSubmit = (event) => {
+    if (isLoading || formik.isSubmitting) {
+      event.preventDefault();
+      return;
+    }
+
+    formik.handleSubmit(event);
+  };
 
   return (
     <div className="min-w-0">
@@ -32,7 +113,7 @@ function Login() {
         <img
           src={logo}
           alt="Clothing Donation"
-          className="mx-auto  h-32 w-48 object-contain md:h-40 md:w-60"
+          className="mx-auto  h-28 w-36 object-contain md:h-28 md:w-52"
         />
         <h1 className="text-heading-2 font-bold text-center text-[var(--color-primary-dark)]">
           Welcome Back
@@ -45,13 +126,13 @@ function Login() {
       <form
         className="grid grid-cols-1 min-w-0 gap-5"
         noValidate
-        onSubmit={formik.handleSubmit}
+        onSubmit={handleSubmit}
       >
         <Input
           id="login-identifier"
           {...fieldProps("identifier")}
           autoComplete="username"
-          placeholder="Email or mobile number"
+          placeholder="Email Address"
           leftIcon={<Email />}
           leftIconClassName="text-[var(--color-primary)]"
           size="sm"
@@ -70,6 +151,8 @@ function Login() {
           placeholder="Password"
           size="sm"
           rounded="md"
+          minLength={8}
+          maxLength={18}
           required
           showLengthCount={false}
           inputClassName="text-small placeholder:text-[var(--color-text-secondary)]"
@@ -84,7 +167,14 @@ function Login() {
           </a>
         </div>
 
-        <Button type="submit" size="lg" className="w-full justify-center">
+        <Button
+          type="submit"
+          size="lg"
+          loading={isLoading || formik.isSubmitting}
+          loadingText="Signing in..."
+          disabled={formik.isSubmitting}
+          className="w-full justify-center"
+        >
           Sign in
         </Button>
       </form>

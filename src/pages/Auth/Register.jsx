@@ -1,12 +1,21 @@
-import { Button, Input } from "@/components/ui";
+import { Button, Input, useToast } from "@/components/ui";
+import { useEffect } from "react";
 import { useFormik } from "formik";
+import { useDispatch, useSelector } from "react-redux";
 import logo from "../../assets/image/png/logo.png";
 import { registerValidationSchema } from "@/_helpers/ValidationSchema.js";
 import { ReactIcons } from "@/utils/icons.js";
+import { clearRegistrationStatus, registerUser } from "@/redux";
 
 const { User, Email, Phone, Password } = ReactIcons;
 
 function Register() {
+  const dispatch = useDispatch();
+  const toast = useToast();
+  const { isLoading, isSuccess, error } = useSelector(
+    (state) => state.auth,
+  );
+
   const formik = useFormik({
     initialValues: {
       fullName: "",
@@ -16,21 +25,54 @@ function Register() {
       confirmPassword: "",
     },
     validationSchema: registerValidationSchema,
-    onSubmit: (_values, { setSubmitting }) => {
-      setSubmitting(false);
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        await dispatch(registerUser(values)).unwrap();
+        resetForm();
+        window.location.assign("/login?registered=1");
+      } catch {
+        // The rejected thunk stores the API message and field errors in Redux.
+      }
     },
   });
 
   const fieldProps = (name) => ({
     name,
     value: formik.values[name],
-    onChange: formik.handleChange,
+    onChange: (event) => {
+      if (error || isSuccess) dispatch(clearRegistrationStatus());
+      formik.handleChange(event);
+    },
     onBlur: formik.handleBlur,
     error:
       formik.touched[name] && formik.errors[name]
         ? formik.errors[name]
-        : undefined,
+        : error?.fieldErrors?.[name],
   });
+
+  const fieldErrorNames = Object.keys(error?.fieldErrors ?? {});
+  const hasKnownFieldErrors = fieldErrorNames.some((name) =>
+    Object.hasOwn(formik.values, name),
+  );
+  const showGeneralError =
+    error?.message &&
+    !(hasKnownFieldErrors && (error.status === 400 || error.status === 422));
+
+  useEffect(() => {
+    if (!showGeneralError) return;
+
+    toast.error(error.message);
+    if (!hasKnownFieldErrors) dispatch(clearRegistrationStatus());
+  }, [dispatch, error?.message, hasKnownFieldErrors, showGeneralError, toast]);
+
+  const handleSubmit = (event) => {
+    if (isLoading || formik.isSubmitting) {
+      event.preventDefault();
+      return;
+    }
+
+    formik.handleSubmit(event);
+  };
 
   return (
     <div className="min-w-0 ">
@@ -38,7 +80,7 @@ function Register() {
         <img
           src={logo}
           alt="Clothing Donation"
-          className="mx-auto  h-32 w-48 object-contain md:h-40 md:w-60"
+          className="mx-auto  h-28 w-36 object-contain md:h-28 md:w-52"
         />
         <h1 className="text-heading-2 text-center font-bold text-[var(--color-primary-dark)]">
           Create Your Account
@@ -51,7 +93,7 @@ function Register() {
       <form
         className="grid grid-cols-1 min-w-0 gap-5"
         noValidate
-        onSubmit={formik.handleSubmit}
+        onSubmit={handleSubmit}
       >
         <Input
           id="register-full-name"
@@ -91,9 +133,10 @@ function Register() {
           leftIcon={<Phone />}
           leftIconClassName="text-[var(--color-primary)]"
           inputMode="tel"
+          digitsOnly
           autoComplete="tel-national"
           placeholder="Mobile Number"
-          maxLength={16}
+          maxLength={10}
           size="sm"
           rounded="md"
           required
@@ -110,7 +153,7 @@ function Register() {
           autoComplete="new-password"
           placeholder="Password"
           minLength={8}
-          maxLength={128}
+          maxLength={18}
           size="sm"
           rounded="md"
           required
@@ -127,7 +170,7 @@ function Register() {
           autoComplete="new-password"
           placeholder="Confirm Password"
           minLength={8}
-          maxLength={128}
+          maxLength={18}
           size="sm"
           rounded="md"
           required
@@ -135,7 +178,14 @@ function Register() {
           inputClassName="text-small placeholder:text-[var(--color-text-secondary)]"
         />
 
-        <Button type="submit" size="lg" className="w-full justify-center">
+        <Button
+          type="submit"
+          size="lg"
+          loading={isLoading || formik.isSubmitting}
+          loadingText="Creating account..."
+          disabled={formik.isSubmitting}
+          className="w-full justify-center"
+        >
           Create account
         </Button>
       </form>

@@ -19,13 +19,24 @@ function ChangePassword() {
     },
   });
 
+  const fieldProps = (name) => ({
+    name,
+    value: formik.values[name],
+    onChange: formik.handleChange,
+    onBlur: formik.handleBlur,
+    error:
+      formik.touched[name] && formik.errors[name]
+        ? formik.errors[name]
+        : undefined,
+  });
+
   return (
     <div className="min-w-0">
       <header className="mb-7 space-y-2">
         <img
           src={logo}
           alt="Clothing Donation"
-          className="mx-auto  h-32 w-48 object-contain md:h-40 md:w-60"
+          className="mx-auto  h-28 w-36 object-contain md:h-28 md:w-52"
         />
         <h1 className="text-heading-2 font-bold text-center text-[var(--color-primary-dark)]">
           Change Your Password
@@ -42,21 +53,15 @@ function ChangePassword() {
       >
         <Input
           id="change-current-password"
-          name="currentPassword"
-          value={formik.values.currentPassword}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          error={
-            formik.touched.currentPassword
-              ? formik.errors.currentPassword
-              : undefined
-          }
+          {...fieldProps("currentPassword")}
           type="password"
           autoComplete="current-password"
           leftIcon={<Password />}
           leftIconClassName="text-[var(--color-primary)]"
           placeholder="Current Password"
           size="sm"
+          minLength={8}
+          maxLength={18}
           rounded="md"
           required
           showLengthCount={false}
@@ -64,20 +69,14 @@ function ChangePassword() {
         />
         <Input
           id="change-new-password"
-          name="newPassword"
-          value={formik.values.newPassword}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          error={
-            formik.touched.newPassword ? formik.errors.newPassword : undefined
-          }
+          {...fieldProps("newPassword")}
           type="password"
           autoComplete="new-password"
           leftIcon={<Password />}
           leftIconClassName="text-[var(--color-primary)]"
           placeholder="New Password"
           minLength={8}
-          maxLength={128}
+          maxLength={18}
           size="sm"
           rounded="md"
           required
@@ -86,15 +85,7 @@ function ChangePassword() {
         />
         <Input
           id="change-confirm-password"
-          name="confirmPassword"
-          value={formik.values.confirmPassword}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          error={
-            formik.touched.confirmPassword
-              ? formik.errors.confirmPassword
-              : undefined
-          }
+          {...fieldProps("confirmPassword")}
           type="password"
           autoComplete="new-password"
           leftIcon={<Password />}

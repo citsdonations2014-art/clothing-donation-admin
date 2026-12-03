@@ -1,18 +1,81 @@
-import { Button, Input } from "@/components/ui";
+import { Button, Input, useToast } from "@/components/ui";
+import { useEffect } from "react";
 import { useFormik } from "formik";
+import { useDispatch, useSelector } from "react-redux";
 import { ReactIcons } from "@/utils/icons";
 import { forgotPasswordValidationSchema } from "@/_helpers/ValidationSchema.js";
 import logo from "../../assets/image/png/logo.png";
+import { clearAuthStatus, forgotPasswordUser } from "@/redux";
+
 const { Email } = ReactIcons;
 
 function ForgotPassword() {
+  const dispatch = useDispatch();
+  const toast = useToast();
+  const { isLoading, isSuccess, error, successMessage } = useSelector(
+    (state) => state.auth,
+  );
+
+  useEffect(() => {
+    if (!isSuccess) return undefined;
+
+    toast.success(
+      successMessage || "If this account exists, a reset link has been sent.",
+    );
+    dispatch(clearAuthStatus());
+  }, [dispatch, isSuccess, successMessage, toast]);
+
   const formik = useFormik({
     initialValues: { email: "" },
     validationSchema: forgotPasswordValidationSchema,
-    onSubmit: (_values, { setSubmitting }) => {
-      setSubmitting(false);
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        await dispatch(forgotPasswordUser(values)).unwrap();
+        resetForm();
+      } catch {
+        // The rejected thunk keeps the API message in Redux.
+      }
     },
   });
+
+  const fieldProps = (name) => ({
+    name,
+    value: formik.values[name],
+    onChange: (event) => {
+      if (error || isSuccess) dispatch(clearAuthStatus());
+      formik.handleChange(event);
+    },
+    onBlur: formik.handleBlur,
+    error:
+      formik.touched[name] && formik.errors[name]
+        ? formik.errors[name]
+        : (error?.fieldErrors?.[name] ??
+          (name === "email" ? error?.fieldErrors?.identifier : undefined)),
+  });
+
+  const hasKnownFieldErrors = Object.keys(error?.fieldErrors ?? {}).some(
+    (name) => Object.hasOwn(formik.values, name) || name === "identifier",
+  );
+
+  const showGeneralError =
+    error?.message &&
+    !(hasKnownFieldErrors && (error.status === 400 || error.status === 422));
+
+  useEffect(() => {
+    if (!showGeneralError) return;
+
+    toast.error(error.message);
+    if (!hasKnownFieldErrors) dispatch(clearAuthStatus());
+  }, [dispatch, error?.message, hasKnownFieldErrors, showGeneralError, toast]);
+
+  const handleSubmit = (event) => {
+    if (isLoading || formik.isSubmitting) {
+      event.preventDefault();
+      return;
+    }
+
+    formik.handleSubmit(event);
+  };
 
   return (
     <div className="min-w-0">
@@ -20,7 +83,7 @@ function ForgotPassword() {
         <img
           src={logo}
           alt="Clothing Donation"
-          className="mx-auto  h-32 w-48 object-contain md:h-40 md:w-60"
+          className="mx-auto  h-28 w-36 object-contain md:h-28 md:w-52"
         />
         <h1 className="text-heading-2 font-bold text-center text-[var(--color-primary-dark)]">
           Forgot Your Password?
@@ -34,15 +97,11 @@ function ForgotPassword() {
       <form
         className="grid grid-cols-1 min-w-0 gap-5"
         noValidate
-        onSubmit={formik.handleSubmit}
+        onSubmit={handleSubmit}
       >
         <Input
           id="forgot-email"
-          name="email"
-          value={formik.values.email}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          error={formik.touched.email ? formik.errors.email : undefined}
+          {...fieldProps("email")}
           type="email"
           autoComplete="email"
           placeholder="Email Address"
@@ -55,7 +114,14 @@ function ForgotPassword() {
           showLengthCount={false}
           inputClassName="text-sm"
         />
-        <Button type="submit" size="lg" className="w-full justify-center">
+        <Button
+          type="submit"
+          size="lg"
+          loading={isLoading || formik.isSubmitting}
+          loadingText="Sending reset link..."
+          disabled={formik.isSubmitting}
+          className="w-full justify-center"
+        >
           Send reset link
         </Button>
       </form>

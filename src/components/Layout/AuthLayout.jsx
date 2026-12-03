@@ -59,11 +59,11 @@ function AuthLayout({ children }) {
         </Swiper>
       </aside>
 
-      <section className="relative flex min-h-dvh w-full min-w-0 items-center justify-center bg-[var(--color-surface)] px-6 py-12 sm:px-10 lg:px-14 xl:px-20  ">
+      <section className="relative flex h-auto min-h-dvh w-full min-w-0 items-start justify-center bg-[var(--color-surface)] px-6 py-12 sm:px-10 lg:px-14 xl:items-center xl:px-20">
         {/* Subtle background decoration */}
         <div className="pointer-events-none absolute -right-24  -top-24 size-72 rounded-full bg-[var(--color-primary)]/[0.04] blur-3xl" />
 
-        <div className="relative w-full min-w-0 max-w-[30rem] rounded-2xl border border-[var(--border)] bg-[var(--color-surface)] p-5 shadow-sm sm:p-7">
+        <div className="relative h-auto w-full min-w-0 max-w-[32rem] rounded-2xl border border-[var(--border)] bg-[var(--color-surface)] p-5 shadow-sm sm:p-7">
           {children}
         </div>
       </section>
