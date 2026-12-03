@@ -11,7 +11,7 @@ export default defineConfig({
       {
         find: "@/components/forms",
         replacement: fileURLToPath(
-          new URL("./src/components/forms/Form.jsx", import.meta.url),
+          new URL("./src/components/Forms/Form.jsx", import.meta.url),
         ),
       },
       {

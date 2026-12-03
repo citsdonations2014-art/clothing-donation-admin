@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { FiChevronDown, FiX } from "react-icons/fi";
-import { FormField } from "../../forms/Form.jsx";
+import { FormField } from "../../Forms/Form.jsx";
 import {
   cx,
   dropdownStyles,

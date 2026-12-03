@@ -7,7 +7,7 @@ import {
   inputStyles,
   sharedStyles,
 } from "../../../utils/styles.js";
-import { FormField } from "../../forms/Form.jsx";
+import { FormField } from "../../Forms/Form.jsx";
 
 const inputTypes = new Set([
   "text",
@@ -55,6 +55,7 @@ const Input = forwardRef(function Input(
   {
     id,
     name,
+    leftIconClassName,
     label,
     labelName,
     type = "text",
@@ -213,7 +214,7 @@ const Input = forwardRef(function Input(
       error={typeof errorContent === "boolean" ? undefined : errorContent}
       disabled={effectiveDisabled}
       size={size}
-      className={wrapperClassName}
+      className={cx("min-w-0", wrapperClassName)}
       maxLength={fieldMaxLength}
       currentLength={currentLength}
     >
@@ -401,7 +402,9 @@ const Input = forwardRef(function Input(
             {(leftIcon || icon || prefix) && (
               <span className={inputStyles.icon} aria-hidden="true">
                 {(leftIcon || icon) && (
-                  <span className="inline-flex">{leftIcon || icon}</span>
+                  <span className={`inline-flex ${leftIconClassName}`}>
+                    {leftIcon || icon}
+                  </span>
                 )}
                 {prefix && (
                   <span className={inputStyles.content}>{prefix}</span>
