@@ -6,13 +6,16 @@ import { ReactIcons } from "@/utils/icons.js";
 import { loginValidationSchema } from "@/_helpers/ValidationSchema.js";
 import logo from "../../assets/image/png/logo.png";
 import { clearAuthStatus, loginUser } from "@/redux";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const { Email, Password } = ReactIcons;
 
 function Login() {
   const dispatch = useDispatch();
   const toast = useToast();
-  const searchParams = new URLSearchParams(window.location.search);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const searchParams = new URLSearchParams(location.search);
   const accountCreated = searchParams.has("registered");
   const passwordReset = searchParams.has("password-reset");
   const handledRouteMessage = useRef(false);
@@ -32,13 +35,13 @@ function Login() {
       );
       dispatch(clearAuthStatus());
 
-      const url = new URL(window.location.href);
-      url.searchParams.delete("registered");
-      url.searchParams.delete("password-reset");
-      window.history.replaceState(
-        window.history.state,
-        "",
-        `${url.pathname}${url.search}${url.hash}`,
+      const nextSearchParams = new URLSearchParams(location.search);
+      nextSearchParams.delete("registered");
+      nextSearchParams.delete("password-reset");
+      const nextSearch = nextSearchParams.toString();
+      navigate(
+        `${location.pathname}${nextSearch ? `?${nextSearch}` : ""}${location.hash}`,
+        { replace: true },
       );
       return;
     }
@@ -47,10 +50,15 @@ function Login() {
 
     toast.success(successMessage || "Signed in successfully.");
     dispatch(clearAuthStatus());
+    navigate("/dashboard", { replace: true });
   }, [
     accountCreated,
     dispatch,
     isSuccess,
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
     passwordReset,
     successMessage,
     toast,
@@ -159,12 +167,12 @@ function Login() {
         />
 
         <div className="-mt-1 flex justify-end">
-          <a
-            href="/forgot-password"
+          <Link
+            to="/forgot-password"
             className="text-sm font-medium text-[var(--color-primary)] underline-offset-4 hover:text-[var(--color-primary-hover)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
           >
             Forgot password?
-          </a>
+          </Link>
         </div>
 
         <Button
@@ -181,12 +189,12 @@ function Login() {
 
       <p className="mt-6 break-words text-center text-sm text-[var(--color-text-secondary)]">
         Don&apos;t have an account?{" "}
-        <a
-          href="/register"
+        <Link
+          to="/register"
           className="font-medium text-[var(--color-primary)] underline-offset-4 hover:text-[var(--color-primary-hover)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
         >
           Create one
-        </a>
+        </Link>
       </p>
     </div>
   );

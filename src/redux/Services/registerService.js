@@ -38,11 +38,7 @@ export const register = async (payload) => {
 export const login = async (payload) => {
   const response = await postAuth("/auth/login", payload);
 
-  if (
-    !isRecord(response.data) ||
-    !isRecord(response.data.user) ||
-    typeof response.data.accessToken !== "string"
-  ) {
+  if (!isRecord(response.data) || !isRecord(response.data.user)) {
     throw new Error("The server returned an unexpected login response. Please try again.");
   }
 
@@ -56,5 +52,7 @@ export const forgotPassword = (payload) =>
 
 export const resetPassword = (payload) =>
   postAuth("/auth/reset-password", payload);
+
+export const logout = () => postAuth("/auth/logout");
 
 export default register;

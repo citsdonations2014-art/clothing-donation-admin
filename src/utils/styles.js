@@ -292,4 +292,30 @@ export const summaryCardStyles = {
   description: "mt-1 line-clamp-1 text-small text-[var(--color-text-secondary)]",
 };
 
+export const toastStyles = {
+  container:
+    "pointer-events-none fixed right-4 top-4 z-[100] flex w-[min(24rem,calc(100vw_-_2rem))] flex-col gap-3 sm:right-6 sm:top-6",
+  toast:
+    "pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg",
+  variant: {
+    success:
+      "border-0 bg-[var(--color-surface)] text-[var(--color-primary-dark)]",
+    default: "border-0 bg-[var(--color-surface)] text-[var(--color-text)]",
+  },
+  icon: "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+  iconVariant: {
+    success: "bg-[var(--color-primary)] text-white",
+    error: "bg-red-100 text-[var(--error)]",
+    default: "bg-black/5 text-[var(--color-primary)]",
+  },
+  errorIcon: "size-4",
+  message: "min-w-0 flex-1 text-sm leading-5",
+  dismiss:
+    "-mr-1 -mt-1 rounded p-1 text-lg leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
+  dismissVariant: {
+    success: "text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)]/10",
+    default: "text-[var(--color-text-secondary)] hover:bg-black/5",
+  },
+};
+
 export const cx = (...classNames) => classNames.filter(Boolean).join(" ");

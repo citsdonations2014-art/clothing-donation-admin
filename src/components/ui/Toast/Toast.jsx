@@ -1,13 +1,12 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
 import { ReactIcons } from "@/utils/icons.js";
+import { cx, toastStyles } from "@/utils/styles.js";
+import { useEffect } from "react";
+import { useContext } from "react";
+import { useMemo } from "react";
+import { useCallback } from "react";
+import { useRef } from "react";
+import { useState } from "react";
+import { createContext } from "react";
 
 const ToastContext = createContext(null);
 const DEFAULT_DURATION = 3000;
@@ -17,35 +16,32 @@ export function Toast({ message, type = "info", onDismiss }) {
   const isSuccess = type === "success";
   const ErrorIcon = ReactIcons.Error;
   const icon = isSuccess ? "✓" : "i";
-  const toastStyle = isSuccess
-    ? "border-0 text-[var(--color-primary-dark)]"
-    : "border-0 bg-[var(--color-surface)] text-[var(--color-text)]";
-  const iconStyle = isSuccess
-    ? "bg-[var(--color-primary)] text-white"
+  const toastVariant = isSuccess
+    ? toastStyles.variant.success
+    : toastStyles.variant.default;
+  const iconVariant = isSuccess
+    ? toastStyles.iconVariant.success
     : isError
-      ? "bg-red-100 text-[var(--error)]"
-      : "bg-black/5 text-[var(--color-primary)]";
-  const dismissStyle = isSuccess
-    ? "text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)]/10"
-    : "text-[var(--color-text-secondary)] hover:bg-black/5";
+      ? toastStyles.iconVariant.error
+      : toastStyles.iconVariant.default;
+  const dismissVariant = isSuccess
+    ? toastStyles.dismissVariant.success
+    : toastStyles.dismissVariant.default;
 
   return (
     <div
       role={isError ? "alert" : "status"}
-      className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg ${toastStyle}`}
+      className={cx(toastStyles.toast, toastVariant)}
     >
-      <span
-        aria-hidden="true"
-        className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-bold ${iconStyle}`}
-      >
-        {isError ? <ErrorIcon className="size-4" /> : icon}
+      <span aria-hidden="true" className={cx(toastStyles.icon, iconVariant)}>
+        {isError ? <ErrorIcon className={toastStyles.errorIcon} /> : icon}
       </span>
-      <p className="min-w-0 flex-1 text-sm leading-5">{message}</p>
+      <p className={toastStyles.message}>{message}</p>
       <button
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className={`-mr-1 -mt-1 rounded p-1 text-lg leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] ${dismissStyle}`}
+        className={cx(toastStyles.dismiss, dismissVariant)}
       >
         &times;
       </button>
@@ -102,10 +98,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div
-        className="pointer-events-none fixed right-4 top-4 z-[100] flex max-w-sm flex-col gap-3 sm:right-6 sm:top-6"
-        style={{ width: "min(24rem, calc(100vw - 2rem))" }}
-      >
+      <div className={toastStyles.container}>
         {toasts.map((item) => (
           <Toast
             key={item.id}

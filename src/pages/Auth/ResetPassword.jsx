@@ -6,16 +6,19 @@ import { ReactIcons } from "@/utils/icons.js";
 import { resetPasswordValidationSchema } from "@/_helpers/ValidationSchema.js";
 import { clearAuthStatus, resetPasswordUser } from "@/redux";
 import logo from "../../assets/image/png/logo.png";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const { Password } = ReactIcons;
 
 function ResetPassword() {
   const dispatch = useDispatch();
   const toast = useToast();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { isLoading, isSuccess, error } = useSelector(
     (state) => state.auth,
   );
-  const token = new URLSearchParams(window.location.search).get("token") ?? "";
+  const token = new URLSearchParams(location.search).get("token") ?? "";
 
   const formik = useFormik({
     initialValues: { password: "", confirmPassword: "" },
@@ -24,7 +27,7 @@ function ResetPassword() {
       try {
         await dispatch(resetPasswordUser({ ...values, token })).unwrap();
         resetForm();
-        window.location.replace("/login?password-reset=1");
+        navigate("/login?password-reset=1", { replace: true });
       } catch {
         // The rejected thunk keeps the API message in Redux.
       }
@@ -143,12 +146,12 @@ function ResetPassword() {
       </form>
 
       <p className="mt-6 text-center text-sm text-[var(--color-text-secondary)]">
-        <a
-          href="/login"
+        <Link
+          to="/login"
           className="font-medium text-[var(--color-primary)] underline-offset-4 hover:text-[var(--color-primary-hover)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
         >
           Back to sign in
-        </a>
+        </Link>
       </p>
     </div>
   );

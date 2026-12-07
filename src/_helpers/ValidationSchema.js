@@ -38,14 +38,13 @@ export const registerValidationSchema = Yup.object({
 export const loginValidationSchema = Yup.object({
   identifier: Yup.string()
     .transform((value) => value?.trim())
-    .required("Email or mobile number is required.")
+    .required("Email is required.")
     .test(
       "valid-login-identifier",
-      "Enter a valid email address or mobile number.",
+      "Enter a valid email address .",
       (value) => {
         if (!value) return true;
         if (value.includes("@")) return EMAIL_REGEX.test(value.toLowerCase());
-        return INDIAN_MOBILE_REGEX.test(normalizeMobileNumber(value));
       },
     ),
   password: Yup.string().required("Password is required."),

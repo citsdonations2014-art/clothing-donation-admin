@@ -6,6 +6,7 @@ export {
 export {
   forgotPasswordUser,
   loginUser,
+  logoutUser,
   registerUser,
   resetPasswordUser,
 } from "./Thunks/Thunk.js";

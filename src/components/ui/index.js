@@ -5,6 +5,7 @@ export { default as Loader } from "./Loader/Loader.jsx";
 export { default as SummaryCard } from "./SummaryCard/SummaryCard.jsx";
 export { default as EmptyState } from "../Table/EmptyState/EmptyState.jsx";
 export { default as Button } from "./Buttons/Button/Button.jsx";
+export { default as IconsButton } from "./Buttons/Button/IconsButton.jsx";
 export { default as TransparentButton } from "./Buttons/Transparent/Transparent.jsx";
 export { default as TransparentGreenButton } from "./Buttons/Transparent/TarnsparentGreen.jsx";
 export { default as ToastProvider, Toast, useToast } from "./Toast/Toast.jsx";

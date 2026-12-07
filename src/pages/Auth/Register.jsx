@@ -6,12 +6,14 @@ import logo from "../../assets/image/png/logo.png";
 import { registerValidationSchema } from "@/_helpers/ValidationSchema.js";
 import { ReactIcons } from "@/utils/icons.js";
 import { clearRegistrationStatus, registerUser } from "@/redux";
+import { Link, useNavigate } from "react-router-dom";
 
 const { User, Email, Phone, Password } = ReactIcons;
 
 function Register() {
   const dispatch = useDispatch();
   const toast = useToast();
+  const navigate = useNavigate();
   const { isLoading, isSuccess, error } = useSelector(
     (state) => state.auth,
   );
@@ -29,7 +31,7 @@ function Register() {
       try {
         await dispatch(registerUser(values)).unwrap();
         resetForm();
-        window.location.assign("/login?registered=1");
+        navigate("/login?registered=1");
       } catch {
         // The rejected thunk stores the API message and field errors in Redux.
       }
@@ -192,12 +194,12 @@ function Register() {
 
       <p className="mt-6 break-words text-center text-sm text-[var(--color-text-secondary)]">
         Already have an account?{" "}
-        <a
-          href="/login"
+        <Link
+          to="/login"
           className="font-medium text-[var(--color-primary)] underline-offset-4 hover:text-[var(--color-primary-hover)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
         >
           Sign in
-        </a>
+        </Link>
       </p>
     </div>
   );

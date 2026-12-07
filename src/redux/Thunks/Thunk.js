@@ -2,6 +2,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import {
   forgotPassword,
   login,
+  logout,
   register,
   resetPassword,
 } from "../Services/registerService.js";
@@ -74,6 +75,7 @@ const createAuthThunk = (type, request) =>
 
 export const registerUser = createAuthThunk("auth/register", register);
 export const loginUser = createAuthThunk("auth/login", login);
+export const logoutUser = createAuthThunk("auth/logout", logout);
 export const forgotPasswordUser = createAuthThunk(
   "auth/forgotPassword",
   forgotPassword,

@@ -6,6 +6,7 @@ import { ReactIcons } from "@/utils/icons";
 import { forgotPasswordValidationSchema } from "@/_helpers/ValidationSchema.js";
 import logo from "../../assets/image/png/logo.png";
 import { clearAuthStatus, forgotPasswordUser } from "@/redux";
+import { Link } from "react-router-dom";
 
 const { Email } = ReactIcons;
 
@@ -128,12 +129,12 @@ function ForgotPassword() {
 
       <p className="mt-6 text-center text-sm text-[var(--color-text-secondary)]">
         Remembered your password?{" "}
-        <a
-          href="/login"
+        <Link
+          to="/login"
           className="font-medium text-[var(--color-primary)] underline-offset-4 hover:text-[var(--color-primary-hover)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
         >
           Back to sign in
-        </a>
+        </Link>
       </p>
     </div>
   );

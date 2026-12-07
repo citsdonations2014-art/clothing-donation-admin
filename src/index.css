@@ -9,6 +9,8 @@
 * {
   font-family: var(--font-poppins);
   box-sizing: border-box;
+  scrollbar-color: var(--color-primary-dark) var(--color-background);
+  scrollbar-width: thin;
 }
 
 html {
@@ -41,6 +43,15 @@ body {
   --error: #dc2626;
   --success: #16a34a;
   --disabled-bg: #f3f4f6;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-primary-dark);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-track {
+  background-color: var(--color-background);
 }
 
 /* Responsive vertical spacing utilities */

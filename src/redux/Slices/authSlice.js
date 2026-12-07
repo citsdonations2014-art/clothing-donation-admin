@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   forgotPasswordUser,
   loginUser,
+  logoutUser,
   registerUser,
   resetPasswordUser,
 } from "../Thunks/Thunk.js";
@@ -83,6 +84,20 @@ const authSlice = createSlice({
         setRejected(state, action);
         state.loginData = null;
       })
+      .addCase(logoutUser.pending, (state) => {
+        state.isLoading = true;
+        state.isSuccess = false;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.isLoading = false;
+        state.isSuccess = false;
+        state.error = null;
+        state.loginData = null;
+        state.successMessage = null;
+      })
+      .addCase(logoutUser.rejected, setRejected)
       .addCase(forgotPasswordUser.pending, setPending)
       .addCase(forgotPasswordUser.fulfilled, setFulfilled)
       .addCase(forgotPasswordUser.rejected, setRejected)

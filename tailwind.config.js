@@ -39,6 +39,10 @@ export default {
           "clamp(0.875rem, 0.84rem + 0.12vw, 1rem)",
           { lineHeight: "1.5" },
         ],
+        "extra-small": [
+          "clamp(0.75rem, 0.72rem + 0.1vw, 0.875rem)",
+          { lineHeight: "1.5" },
+        ],
       },
     },
   },
