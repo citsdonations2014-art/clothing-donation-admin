@@ -1,8 +1,9 @@
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import Layout from "../../components/Layout/Layout.jsx";
 import { useToast } from "../../components/ui/Toast/Toast.jsx";
-import { logoutUser } from "../../redux/index.js";
+import { logoutUser, restoreSessionUser } from "../../redux/index.js";
 
 export default function Dashboard() {
   const dispatch = useDispatch();
@@ -13,18 +14,16 @@ export default function Dashboard() {
     "/dashboard": "Dashboard",
   };
   const sectionTitle = sectionTitles[location.pathname];
-  const user = useSelector((state) => state.auth.loginData?.user);
-  const userRole = user?.role;
-  const userName = user?.fullName || "User";
-  const userInitial =
-    userName
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((part) => part[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "U";
+  const { isLoading, loginData, sessionChecked } = useSelector(
+    (state) => state.auth,
+  );
+  const user = loginData?.user;
+
+  useEffect(() => {
+    if (!user && !sessionChecked && !isLoading) {
+      dispatch(restoreSessionUser());
+    }
+  }, [dispatch, isLoading, sessionChecked, user]);
 
   const handleLogout = async () => {
     try {
@@ -38,18 +37,10 @@ export default function Dashboard() {
 
   return (
     <Layout
+      user={user}
+      isCheckingSession={!user && !sessionChecked}
+      isSigningOut={Boolean(user) && isLoading}
       onLogout={handleLogout}
-      role={userRole}
-      headerProps={{
-        title: "",
-        subtitle: "",
-        userName,
-        userEmail: user?.email || "",
-        userInitial,
-        profileImage: user?.profileImage,
-        onProfileClick: () => navigate("/profile"),
-        onChangePasswordClick: () => navigate("/change-password"),
-      }}
     >
       {sectionTitle ? (
         <div className="px-6 py-5">

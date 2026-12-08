@@ -5,6 +5,7 @@ import {
   logoutUser,
   registerUser,
   resetPasswordUser,
+  restoreSessionUser,
 } from "../Thunks/Thunk.js";
 
 const initialState = {
@@ -14,6 +15,7 @@ const initialState = {
   registrationData: null,
   loginData: null,
   successMessage: null,
+  sessionChecked: false,
 };
 
 const setPending = (state) => {
@@ -79,10 +81,17 @@ const authSlice = createSlice({
       .addCase(loginUser.fulfilled, (state, action) => {
         setFulfilled(state, action);
         state.loginData = action.payload.data;
+        state.sessionChecked = true;
       })
       .addCase(loginUser.rejected, (state, action) => {
         setRejected(state, action);
         state.loginData = null;
+      })
+      .addCase(restoreSessionUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(restoreSessionUser.fulfilled, (state, action) => {
+        state.loginData = action.payload.data;
       })
       .addCase(logoutUser.pending, (state) => {
         state.isLoading = true;
@@ -96,6 +105,7 @@ const authSlice = createSlice({
         state.error = null;
         state.loginData = null;
         state.successMessage = null;
+        state.sessionChecked = true;
       })
       .addCase(logoutUser.rejected, setRejected)
       .addCase(forgotPasswordUser.pending, setPending)
@@ -103,7 +113,11 @@ const authSlice = createSlice({
       .addCase(forgotPasswordUser.rejected, setRejected)
       .addCase(resetPasswordUser.pending, setPending)
       .addCase(resetPasswordUser.fulfilled, setFulfilled)
-      .addCase(resetPasswordUser.rejected, setRejected);
+      .addCase(resetPasswordUser.rejected, setRejected)
+      .addMatcher(restoreSessionUser.settled, (state) => {
+        state.isLoading = false;
+        state.sessionChecked = true;
+      });
   },
 });
 

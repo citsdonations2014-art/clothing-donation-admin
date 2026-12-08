@@ -3,14 +3,19 @@ import apiClient from "./apiClient.js";
 const isRecord = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const postAuth = async (endpoint, payload) => {
+const requestAuth = async (method, endpoint, payload, timeout) => {
   if (!import.meta.env?.VITE_API_BASE_URL?.trim()) {
     throw new Error(
       "Authentication API is not configured. Set VITE_API_BASE_URL in the admin environment.",
     );
   }
 
-  const { data } = await apiClient.post(endpoint, payload);
+  const { data } = await apiClient.request({
+    method,
+    url: endpoint,
+    data: payload,
+    timeout,
+  });
 
   if (isRecord(data) && data.success === false && typeof data.message === "string") {
     throw new Error(data.message);
@@ -22,6 +27,8 @@ const postAuth = async (endpoint, payload) => {
 
   return data;
 };
+
+const postAuth = (endpoint, payload) => requestAuth("post", endpoint, payload);
 
 export const register = async (payload) => {
   const response = await postAuth("/auth/register", payload);
@@ -44,6 +51,29 @@ export const login = async (payload) => {
 
   return response;
 };
+
+const fetchSession = async () => {
+  const timeout = 10000;
+  let response;
+
+  try {
+    response = await requestAuth("get", "/auth/me", undefined, timeout);
+  } catch (error) {
+    if (error?.response?.status !== 401) throw error;
+    response = await requestAuth("post", "/auth/refresh-token", undefined, timeout);
+  }
+
+  if (!isRecord(response.data?.user) || typeof response.data.user.id !== "string") {
+    throw new Error("The server returned an unexpected session response.");
+  }
+
+  return response;
+};
+
+export const restoreSession = () =>
+  navigator.locks
+    ? navigator.locks.request("donation-admin-session", fetchSession)
+    : fetchSession();
 
 export const forgotPassword = (payload) =>
   postAuth("/auth/forgot-password", {

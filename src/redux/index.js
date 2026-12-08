@@ -9,4 +9,5 @@ export {
   logoutUser,
   registerUser,
   resetPasswordUser,
+  restoreSessionUser,
 } from "./Thunks/Thunk.js";

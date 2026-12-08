@@ -1,6 +1,9 @@
+import { FiGift, FiMapPin, FiTruck } from "react-icons/fi";
 import { ReactIcons } from "@/utils/icons.js";
+import SidebarAccount from "./SidebarAccount.jsx";
 import Tabs from "./Tabs.jsx";
 import logo from "../../assets/image/png/logo.png";
+import sidebarDecoration from "../../assets/image/png/sidebarBottomDecorative.png";
 
 const { Dashboard, Donations, Analytics, Users, Settings, Support } =
   ReactIcons;
@@ -8,7 +11,7 @@ const { Dashboard, Donations, Analytics, Users, Settings, Support } =
 const sidebarItems = [
   { id: "dashboard", to: "/dashboard", label: "Dashboard", icon: Dashboard },
   { id: "donations", to: "/donations", label: "My Donations", icon: Donations },
-  { id: "analytics", to: "/analytics", label: "Tracking", icon: Analytics },
+  { id: "analytics", to: "/analytics", label: "Tracking", icon: FiMapPin },
   { id: "users", to: "/users", label: "Users", icon: Users },
   { id: "settings", to: "/settings", label: "Settings", icon: Settings },
   { id: "support", to: "/support", label: "Help & Support", icon: Support },
@@ -46,7 +49,7 @@ const adminSidebarItems = [
   {
     id: "operations",
     label: "Operations",
-    icon: Donations,
+    icon: FiTruck,
     children: [
       {
         id: "service-areas",
@@ -73,7 +76,7 @@ const adminSidebarItems = [
   {
     id: "distribution",
     label: "Distribution",
-    icon: Donations,
+    icon: FiGift,
     children: [
       {
         id: "ngo-management",
@@ -123,7 +126,13 @@ const adminSidebarItems = [
   },
 ];
 
-export default function Sidebar({ role }) {
+export default function Sidebar({
+  user,
+  isCheckingSession,
+  isSigningOut,
+  onLogout,
+}) {
+  const role = user?.role;
   const isAdmin = role === "admin" || role === "super_admin";
   const items = isAdmin ? adminSidebarItems : sidebarItems;
 
@@ -136,17 +145,32 @@ export default function Sidebar({ role }) {
         <img
           src={logo}
           alt="Donate Clothes"
-          className="h-24 w-32 object-contain"
+          width={1600}
+          height={533}
+          className="h-auto w-full max-w-56 sm:max-w-60"
         />
-        <p className="m-0 mt-2 text-heading-3 font-semibold text-[var(--color-primary-dark)]">
-          Donate Clothes
-        </p>
       </div>
 
       <Tabs
         items={items}
         ariaLabel={isAdmin ? "Admin navigation" : "Primary navigation"}
       />
+
+      <footer className="mt-auto flex shrink-0 flex-col gap-4 pt-6 sm:pt-8">
+        <img
+          src={sidebarDecoration}
+          alt=""
+          width={1177}
+          height={1336}
+          className="h-auto w-full max-w-28 self-center sm:max-w-52"
+        />
+        <SidebarAccount
+          user={user}
+          isCheckingSession={isCheckingSession}
+          isSigningOut={isSigningOut}
+          onLogout={onLogout}
+        />
+      </footer>
     </aside>
   );
 }
