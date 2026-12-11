@@ -30,7 +30,7 @@ export const fieldWrapperStyles = {
       "border-transparent bg-transparent focus-within:border-[var(--focus)]",
   },
   size: {
-    sm: "min-h-9 px-3 py-1.5",
+    sm: "min-h-6 px-3 py-1.5",
     md: "min-h-11 px-3.5 py-2",
     lg: "min-h-12 px-4 py-2.5",
   },
@@ -46,6 +46,7 @@ export const fieldWrapperStyles = {
 
 export const inputElementStyles = {
   base: "font-poppins min-w-0 flex-1 border-0 bg-transparent text-[var(--color-text)] outline-none placeholder:text-[var(--color-placeholder)] focus:outline-none disabled:cursor-not-allowed disabled:text-[var(--color-text-secondary)] read-only:cursor-default",
+  compactField: "py-0! text-small",
   size: {
     sm: "py-1.5",
     md: "py-2",
@@ -55,9 +56,17 @@ export const inputElementStyles = {
 
 export const inputStyles = {
   icon: "pointer-events-none inline-flex shrink-0 items-center justify-center text-[var(--color-text-secondary)]",
-  content: "pointer-events-none whitespace-nowrap text-[var(--color-text-secondary)]",
+  content:
+    "pointer-events-none whitespace-nowrap text-[var(--color-text-secondary)]",
   action:
     "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--disabled-bg)] hover:text-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
+};
+
+export const imageUploadStyles = {
+  picker:
+    "flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[var(--border)] bg-[var(--color-background)] px-3 py-3 text-small font-medium text-[var(--color-primary-dark)] transition-colors hover:border-[var(--focus)] hover:bg-[var(--color-primary-light)]/30 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+  preview: "relative size-20 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--disabled-bg)]",
+  removeButton: "absolute! end-1 top-1 size-7! bg-[var(--color-surface)] text-[var(--color-text)]! shadow-sm hover:bg-[var(--color-background)] disabled:opacity-50",
 };
 
 export const buttonStyles = {
@@ -104,32 +113,43 @@ export const badgeStyles = {
       "border-[var(--border)] bg-[var(--disabled-bg)] text-[var(--color-text-secondary)]",
     primary:
       "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-surface)]",
-    error:
-      "border-[var(--error)]/30 bg-[var(--error)]/10 text-[var(--error)]",
+    error: "border-[var(--error)]/30 bg-[var(--error)]/10 text-[var(--error)]",
   },
 };
 
+const tableBarSurface =
+  "bg-linear-to-r from-[var(--color-light-brown)] via-[var(--color-surface)] to-[var(--color-light-brown)]";
+
 export const dataTableStyles = {
   panel:
-    "min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--color-surface)] shadow-sm",
-  header: "grid gap-1 px-5 pb-4 pt-5",
-  title: "text-heading-3 font-semibold text-[var(--color-primary-dark)]",
+    "min-w-0 rounded-xl border border-[var(--border)]/75 bg-[var(--color-surface)] shadow-sm",
+  header: "grid gap-1 px-3 pt-4 @min-[40rem]:px-5",
+  title: "text-heading-3 font-semibold text-[var(--color-text)]",
   description: "text-small text-[var(--color-text-secondary)]",
-  toolbar:
-    "flex flex-col gap-4 border-b border-[var(--border)] bg-[var(--color-surface)] p-4 md:flex-row md:items-center md:justify-between md:px-5",
-  search: "w-full min-w-0 md:max-w-[22rem] md:flex-[0_1_22rem]",
-  searchField: "min-h-9 px-3 py-0",
-  searchInput:
-    "py-1 text-small [&::-webkit-search-cancel-button]:hidden",
-  actions: "flex flex-wrap items-center justify-start gap-2 md:justify-end",
+  toolbar: `flex flex-wrap items-center justify-between gap-3 px-3 py-3 first:rounded-t-xl @min-[40rem]:px-5 ${tableBarSurface}`,
+  search: "min-w-0 max-w-[38rem] flex-[1_1_22rem]",
+  searchField:
+    "min-h-11 px-2.5 py-1 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/15",
+  searchIcon:
+    "inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--color-primary-light)]/45 text-[var(--color-primary)]",
+  searchInput: "py-1 text-small [&::-webkit-search-cancel-button]:hidden",
+  field: "min-h-9! bg-[var(--color-surface)] shadow-none!",
+  actions:
+    "ms-auto flex flex-wrap items-center justify-start gap-2 @min-[48rem]:justify-end",
+  toolbarButton:
+    "whitespace-nowrap bg-[var(--color-surface)] text-extra-small! shadow-none!",
+  toolbarSolidButton: "whitespace-nowrap text-extra-small!",
+  filters:
+    "grid grid-cols-[repeat(auto-fill,min(100%,13rem))] items-end gap-x-4 gap-y-3 border-t border-[var(--border)]/65 bg-[var(--color-surface)] px-3 py-3 text-extra-small @min-[40rem]:px-5",
   selectionSummary:
-    "m-0 px-5 pt-3 text-small text-[var(--color-text-secondary)]",
-  error: "m-0 px-5 pt-3 text-small text-[var(--error)]",
-  scroll: "w-full overflow-x-auto overscroll-x-contain",
-  table:
-    "w-full min-w-[52rem] border-separate border-spacing-0 text-left",
+    "m-0 border-t border-[var(--border)]/65 px-3 py-2 text-extra-small text-[var(--color-text-secondary)] @min-[40rem]:px-5",
+  error:
+    "m-0 border-t border-[var(--border)]/65 px-3 py-2 text-small text-[var(--error)] @min-[40rem]:px-5",
+  scroll:
+    "w-full overflow-x-auto overscroll-x-contain focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--focus)]",
+  table: "w-full min-w-[52rem] border-separate border-spacing-0 text-left",
   headingCell:
-    "whitespace-nowrap border-b border-[var(--border)] bg-[var(--color-surface)] px-4 py-3 text-small font-medium text-[var(--color-primary-dark)]",
+    "whitespace-nowrap border-y border-[var(--border)]/65 bg-[var(--color-surface)] px-3 py-2.5 text-extra-small font-semibold text-[var(--color-primary-dark)]",
   selectionHeadingCell:
     "w-11 border-b border-[var(--border)] bg-[var(--color-surface)] px-3 py-3 text-center",
   serialHeadingCell:
@@ -138,9 +158,9 @@ export const dataTableStyles = {
     "w-11 border-b border-[var(--border)] bg-[var(--color-surface)] px-3 py-3.5 text-center group-hover:bg-[var(--color-primary-light)]/30",
   serialCell:
     "w-14 whitespace-nowrap border-b border-[var(--border)] bg-[var(--color-surface)] px-2 py-3.5 text-center text-small font-medium text-[var(--color-primary-dark)] group-hover:bg-[var(--color-primary-light)]/30",
-  cell:
-    "border-b border-[var(--border)] px-4 py-3.5 align-middle text-small text-[var(--color-text)]",
-  row: "group bg-[var(--color-surface)] transition-colors hover:bg-[var(--color-primary-light)]/30",
+  cell: "border-b border-[var(--border)]/45 px-3 py-3 align-middle text-extra-small text-[var(--color-text)]",
+  row: "group bg-[var(--color-surface)] transition-colors hover:bg-[var(--color-primary-light)]/80",
+  selectedRow: "bg-[var(--color-primary-light)]/30!",
   rowClickable: "cursor-pointer",
   alignment: {
     left: "text-left",
@@ -148,13 +168,12 @@ export const dataTableStyles = {
     right: "text-right",
   },
   sortButton:
-    "inline-flex min-h-7 cursor-pointer items-center gap-1.5 bg-transparent p-0 [font:inherit] text-inherit transition-colors hover:text-[var(--color-primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
+    "inline-flex min-h-7 cursor-pointer items-center gap-1.5 bg-transparent p-0 [font:inherit] text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
   sortIcon: "size-3.5 shrink-0",
   selectionSummaryText: "font-medium text-[var(--color-text)]",
   emptyCell: "p-0",
   emptyState: "min-h-56",
-  footer:
-    "border-t border-[var(--border)] bg-[var(--color-background)] px-3 py-3 md:px-5",
+  footer: `rounded-b-xl border-t border-[var(--border)]/65 px-3 py-3 @min-[40rem]:px-5 ${tableBarSurface}`,
   pagination: "flex flex-wrap items-center justify-between gap-x-4 gap-y-3",
   paginationSummary: "m-0 text-small text-[var(--color-text-secondary)]",
   paginationControls:
@@ -164,7 +183,7 @@ export const dataTableStyles = {
   paginationPages: "flex flex-wrap items-center gap-1.5",
   pageSizeSelect: "w-[4.5rem] min-w-[4.5rem] min-h-9 pr-2",
   pageButton:
-    "inline-flex min-h-8 min-w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--color-surface)] px-1.5 text-small text-[var(--color-text-secondary)] transition-colors hover:border-[var(--success)] hover:bg-[var(--color-primary-light)]/50 hover:text-[var(--color-primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:cursor-not-allowed disabled:opacity-45 aria-[current=page]:border-[var(--color-primary-dark)] aria-[current=page]:bg-[var(--color-primary-dark)] aria-[current=page]:text-[var(--color-surface)]",
+    "inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--color-surface)] px-1.5 text-small text-[var(--color-text-secondary)] transition-colors enabled:hover:bg-[var(--color-background)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:cursor-not-allowed disabled:opacity-45 aria-[current=page]:border-[var(--color-primary-hover)] aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-surface)] aria-[current=page]:enabled:hover:bg-[var(--color-primary-hover)]",
   pageButtonIcon: "size-3.5",
   paginationEllipsis: "px-0.5 text-[var(--color-text-secondary)]",
   checkbox: "align-middle",
@@ -193,8 +212,7 @@ export const dropdownStyles = {
     "flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-small text-[var(--color-text)] outline-none placeholder:text-[var(--color-placeholder)] disabled:cursor-not-allowed",
   searchInput:
     "min-w-0 flex-1 bg-transparent text-small text-[var(--color-text)] outline-none placeholder:text-[var(--color-placeholder)] disabled:cursor-not-allowed",
-  menu:
-    "absolute left-0 z-50 max-h-72 w-full overflow-y-auto rounded-md border border-[var(--border)] bg-[var(--color-surface)] py-1 shadow-md [scrollbar-color:var(--focus)_transparent] [scrollbar-width:thin]",
+  menu: "absolute left-0 z-50 max-h-72 w-full overflow-y-auto rounded-md border border-[var(--border)] bg-[var(--color-surface)] py-1 shadow-md [scrollbar-color:var(--focus)_transparent] [scrollbar-width:thin]",
   menuPlacement: {
     bottom: "top-full mt-1",
     top: "bottom-full mb-1",
@@ -216,7 +234,7 @@ export const datePickerStyles = {
   trigger:
     "flex min-w-0 flex-1 items-center gap-2 text-left text-xs text-[var(--color-text)] outline-none disabled:cursor-not-allowed",
   placeholder: "text-[var(--color-placeholder)]",
-  triggerText: "min-w-0 flex-1 truncate",
+  triggerText: "min-w-0 flex-1 truncate text-base",
   selectedValue: "text-[var(--color-text)]",
   icon: inputStyles.icon,
   clearButton: inputStyles.action,
@@ -227,8 +245,7 @@ export const datePickerStyles = {
     "flex items-start justify-between gap-3 bg-[var(--focus)] px-4 py-3 text-[var(--color-surface)]",
   title: "text-small font-semibold",
   subtitle: "mt-1 text-xs text-[var(--color-surface)]/80",
-  closeButton:
-    `inline-flex size-7 shrink-0 items-center justify-center ${sharedStyles.borderRadius.md} border border-[var(--color-surface)]/30 text-[var(--color-surface)] transition-colors hover:bg-[var(--color-surface)]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-surface)]`,
+  closeButton: `inline-flex size-7 shrink-0 items-center justify-center ${sharedStyles.borderRadius.md} border border-[var(--color-surface)]/30 text-[var(--color-surface)] transition-colors hover:bg-[var(--color-surface)]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-surface)]`,
   body: "p-4",
   navigation: "flex items-center justify-between gap-2",
   navigationButton: `inline-flex size-8 items-center justify-center ${sharedStyles.borderRadius.md} border ${sharedStyles.borderColor.default} bg-[var(--color-surface)] text-[var(--focus)] transition-colors hover:bg-[var(--color-background)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]`,
@@ -242,14 +259,14 @@ export const datePickerStyles = {
   weekday:
     "flex h-7 items-center justify-center text-xs font-medium text-[var(--color-text-secondary)]",
   dayGrid: "grid grid-cols-7 gap-y-1",
-  day:
-    `mx-auto inline-flex size-8 items-center justify-center ${sharedStyles.borderRadius.md} text-xs text-[var(--color-text)] transition-colors hover:bg-[var(--color-background)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)]`,
+  day: `mx-auto inline-flex size-8 items-center justify-center ${sharedStyles.borderRadius.md} text-xs text-[var(--color-text)] transition-colors hover:bg-[var(--color-background)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)]`,
   dayOutside: "text-[var(--color-text-secondary)] opacity-50",
   daySelected:
     "!bg-[var(--focus)] font-semibold !text-[var(--color-surface)] hover:!bg-[var(--color-primary-hover)]",
   dayInRange: "bg-[var(--color-primary-light)] text-[var(--color-text)]",
   dayToday: "border border-[var(--focus)]",
-  dayDisabled: "cursor-not-allowed text-[var(--color-placeholder)] opacity-50 hover:bg-transparent",
+  dayDisabled:
+    "cursor-not-allowed text-[var(--color-placeholder)] opacity-50 hover:bg-transparent",
   timeSection: `mt-3 border-t ${sharedStyles.borderColor.default} pt-3`,
   timeLabel: "mb-1.5 block text-xs font-medium text-[var(--color-text)]",
   timeInput: `h-9 w-full ${sharedStyles.borderRadius.md} border ${sharedStyles.borderColor.default} bg-[var(--color-surface)] px-3 text-xs text-[var(--color-text)] outline-none focus:border-[var(--focus)]`,
@@ -283,13 +300,15 @@ export const emptyStateStyles = {
 export const summaryCardStyles = {
   card: "group relative flex min-w-0 min-h-[6.5rem] flex-col justify-between overflow-hidden rounded-xl border border-gray-200/80 bg-[var(--color-surface)] px-3.5 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.035)] transition-all duration-200 hover:border-[var(--color-primary-light)] hover:shadow-[0_5px_14px_rgba(21,128,61,0.08)]",
   header: "flex min-w-0 items-start justify-between gap-2",
-  title: "min-w-0 truncate text-small font-semibold text-[var(--color-text-secondary)]",
+  title:
+    "min-w-0 truncate text-small font-semibold text-[var(--color-text-secondary)]",
   iconWrapper:
     "absolute right-0 top-0 flex size-9 items-center justify-center rounded-bl-xl rounded-tr-xl text-white",
   icon: "inline-flex items-center justify-center [&>svg]:size-4",
   value:
     "mt-1 truncate text-heading-3 font-bold tracking-tight text-[var(--color-primary-dark)]",
-  description: "mt-1 line-clamp-1 text-small text-[var(--color-text-secondary)]",
+  description:
+    "mt-1 line-clamp-1 text-small text-[var(--color-text-secondary)]",
 };
 
 export const toastStyles = {
@@ -313,7 +332,8 @@ export const toastStyles = {
   dismiss:
     "-mr-1 -mt-1 rounded p-1 text-lg leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
   dismissVariant: {
-    success: "text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)]/10",
+    success:
+      "text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)]/10",
     default: "text-[var(--color-text-secondary)] hover:bg-black/5",
   },
 };

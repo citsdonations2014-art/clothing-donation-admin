@@ -24,28 +24,23 @@ function Searchbar({
       role="search"
       className={cx(
         fieldWrapperStyles.base,
-        fieldWrapperStyles.variant.subtle,
+        fieldWrapperStyles.variant.outlined,
         dataTableStyles.searchField,
-        sharedStyles.borderRadius.md,
+        sharedStyles.borderRadius.lg,
         disabled && "cursor-not-allowed opacity-70",
       )}
     >
-      <label className="sr-only" htmlFor={inputId}>
-        {label}
+      <label className={dataTableStyles.searchIcon} htmlFor={inputId}>
+        <FiSearch className="size-4" aria-hidden="true" />
+        <span className="sr-only">{label}</span>
       </label>
-      <span className={inputStyles.icon} aria-hidden="true">
-        <FiSearch />
-      </span>
       <input
         id={inputId}
         type="search"
         value={value}
         placeholder={placeholder}
         disabled={disabled}
-        className={cx(
-          inputElementStyles.base,
-          dataTableStyles.searchInput,
-        )}
+        className={cx(inputElementStyles.base, dataTableStyles.searchInput)}
         onChange={(event) => onChange?.(event.currentTarget.value)}
       />
       {value && !disabled ? (

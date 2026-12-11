@@ -71,9 +71,31 @@ const fetchSession = async () => {
 };
 
 export const restoreSession = () =>
-  navigator.locks
+  globalThis.navigator?.locks
     ? navigator.locks.request("donation-admin-session", fetchSession)
     : fetchSession();
+
+export const updateProfile = async (updates, userId) => {
+  const save = () => requestAuth("patch", "/auth/me", updates, 10000);
+  let response;
+  try {
+    response = await save();
+  } catch (error) {
+    if (error?.response?.status !== 401) throw error;
+    const session = await restoreSession();
+    if (session.data.user.id !== userId) {
+      throw new Error("Your session changed. Sign in again to update your profile.", {
+        cause: error,
+      });
+    }
+    response = await save();
+  }
+
+  if (response.data?.user?.id !== userId) {
+    throw new Error("Your session changed. Sign in again to view your profile.");
+  }
+  return response;
+};
 
 export const forgotPassword = (payload) =>
   postAuth("/auth/forgot-password", {

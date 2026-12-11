@@ -7,7 +7,8 @@ import { Link } from "react-router-dom";
 
 const { Password } = ReactIcons;
 
-function ChangePassword() {
+function ChangePassword({ inDialog = false, headingId }) {
+  const Heading = inDialog ? "h2" : "h1";
   const formik = useFormik({
     initialValues: {
       currentPassword: "",
@@ -15,7 +16,8 @@ function ChangePassword() {
       confirmPassword: "",
     },
     validationSchema: changePasswordValidationSchema,
-    onSubmit: (_values, { setSubmitting }) => {
+    onSubmit: (_values, { setStatus, setSubmitting }) => {
+      setStatus("Password updates will be available later.");
       setSubmitting(false);
     },
   });
@@ -33,18 +35,20 @@ function ChangePassword() {
 
   return (
     <div className="min-w-0">
-      <header className="mb-7 space-y-2">
-        <img
-          src={logo}
-          alt="Clothing Donation"
-          className="mx-auto  h-28 w-36 object-contain md:h-28 md:w-52"
-        />
-        <h1 className="text-heading-2 font-bold text-center text-[var(--color-primary-dark)]">
+      <header className={`mb-6 space-y-2 ${inDialog ? "pe-8" : "text-center"}`}>
+        {!inDialog && (
+          <img
+            src={logo}
+            alt="Clothing Donation"
+            className="mx-auto h-28 w-36 object-contain md:h-28 md:w-52"
+          />
+        )}
+        <Heading
+          id={headingId}
+          className={`${inDialog ? "text-heading-3" : "text-heading-2"} font-semibold text-[var(--color-primary-dark)]`}
+        >
           Change Your Password
-        </h1>
-        <p className="text-center font-semibold text-small  text-[var(--color-text-secondary)]">
-          Choose a new password to keep your account secure.
-        </p>
+        </Heading>
       </header>
 
       <form
@@ -57,62 +61,72 @@ function ChangePassword() {
           {...fieldProps("currentPassword")}
           type="password"
           autoComplete="current-password"
+          placeholder="Current Password"
           leftIcon={<Password />}
           leftIconClassName="text-[var(--color-primary)]"
-          placeholder="Current Password"
           size="sm"
           minLength={8}
           maxLength={18}
           rounded="md"
           required
           showLengthCount={false}
-          inputClassName="text-sm"
+          inputClassName="text-small"
         />
         <Input
           id="change-new-password"
           {...fieldProps("newPassword")}
           type="password"
           autoComplete="new-password"
+          placeholder="New Password"
           leftIcon={<Password />}
           leftIconClassName="text-[var(--color-primary)]"
-          placeholder="New Password"
           minLength={8}
           maxLength={18}
           size="sm"
           rounded="md"
           required
           showLengthCount={false}
-          inputClassName="text-sm"
+          inputClassName="text-small"
         />
         <Input
           id="change-confirm-password"
           {...fieldProps("confirmPassword")}
           type="password"
           autoComplete="new-password"
+          placeholder="Confirm New Password"
           leftIcon={<Password />}
           leftIconClassName="text-[var(--color-primary)]"
-          placeholder="New Password"
           minLength={8}
           maxLength={128}
           size="sm"
           rounded="md"
           required
           showLengthCount={false}
-          inputClassName="text-sm"
+          inputClassName="text-small"
         />
         <Button type="submit" size="lg" className="w-full justify-center">
           Update password
         </Button>
+        {formik.status && (
+          <p
+            className="text-small text-[var(--color-text-secondary)]"
+            role="status"
+          >
+            {formik.status}
+          </p>
+        )}
       </form>
 
-      <p className="mt-6 text-center text-sm text-[var(--color-text-secondary)]">
-        <Link
-          to="/login"
-          className="font-medium text-[var(--color-primary)] underline-offset-4 hover:text-[var(--color-primary-hover)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
-        >
-          Back to sign in
-        </Link>
-      </p>
+      {!inDialog && (
+        <p className="mt-6 text-center text-small text-[var(--color-text-secondary)]">
+          <Link
+            to="/login"
+            className="font-medium text-[var(--color-primary)] underline-offset-4 hover:text-[var(--color-primary-hover)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+          >
+            Back to sign in
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

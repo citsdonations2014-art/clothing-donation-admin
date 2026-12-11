@@ -6,6 +6,7 @@ import {
   register,
   resetPassword,
   restoreSession,
+  updateProfile,
 } from "../Services/registerService.js";
 
 const normalizeFieldErrors = (errors) => {
@@ -77,6 +78,23 @@ const createAuthThunk = (type, request) =>
 export const registerUser = createAuthThunk("auth/register", register);
 export const loginUser = createAuthThunk("auth/login", login);
 export const logoutUser = createAuthThunk("auth/logout", logout);
+export const updateProfileUser = createAsyncThunk(
+  "auth/updateProfile",
+  async (updates, { getState, rejectWithValue }) => {
+    const userId = getState().auth.loginData.user.id;
+    try {
+      return await updateProfile(updates, userId);
+    } catch (error) {
+      return rejectWithValue(getErrorPayload(error));
+    }
+  },
+  {
+    condition: (_, { getState }) => {
+      const { loginData, isLoading, isUpdatingProfile } = getState().auth;
+      return Boolean(loginData?.user?.id) && !isLoading && !isUpdatingProfile;
+    },
+  },
+);
 export const restoreSessionUser = createAsyncThunk(
   "auth/restoreSession",
   restoreSession,

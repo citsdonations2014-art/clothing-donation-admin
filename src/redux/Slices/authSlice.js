@@ -6,10 +6,12 @@ import {
   registerUser,
   resetPasswordUser,
   restoreSessionUser,
+  updateProfileUser,
 } from "../Thunks/Thunk.js";
 
 const initialState = {
   isLoading: false,
+  isUpdatingProfile: false,
   isSuccess: false,
   error: null,
   registrationData: null,
@@ -108,6 +110,15 @@ const authSlice = createSlice({
         state.sessionChecked = true;
       })
       .addCase(logoutUser.rejected, setRejected)
+      .addCase(updateProfileUser.pending, (state) => {
+        state.isUpdatingProfile = true;
+      })
+      .addCase(updateProfileUser.fulfilled, (state, action) => {
+        const { user } = action.payload.data;
+        if (state.loginData?.user?.id === user.id) {
+          state.loginData.user = user;
+        }
+      })
       .addCase(forgotPasswordUser.pending, setPending)
       .addCase(forgotPasswordUser.fulfilled, setFulfilled)
       .addCase(forgotPasswordUser.rejected, setRejected)
@@ -117,6 +128,9 @@ const authSlice = createSlice({
       .addMatcher(restoreSessionUser.settled, (state) => {
         state.isLoading = false;
         state.sessionChecked = true;
+      })
+      .addMatcher(updateProfileUser.settled, (state) => {
+        state.isUpdatingProfile = false;
       });
   },
 });

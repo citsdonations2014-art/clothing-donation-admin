@@ -43,7 +43,7 @@ function Pagination({
 
   return (
     <div className={dataTableStyles.pagination}>
-      <p className={dataTableStyles.paginationSummary}>
+      <p className="m-0 text-extra-small text-[var(--color-text-secondary)]">
         {totalCount === 0 ? (
           "No records"
         ) : (
@@ -64,27 +64,24 @@ function Pagination({
         )}
       </p>
 
-      <div className={dataTableStyles.paginationControls}>
-        <div className={dataTableStyles.paginationSizeLabel}>
-          <span>Rows per page</span>
-          <Dropdown
-            aria-label="Rows per page"
-            value={pageSize}
-            options={pageSizeOptions.map((option) => ({
-              label: String(option),
-              value: option,
-            }))}
-            onChange={(option) =>
-              onPageSizeChange?.(Number(option?.value))
-            }
-            fullWidth={false}
-            wrapperClassName="!w-fit shrink-0"
-            className={dataTableStyles.pageSizeSelect}
-            menuPlacement="top"
-          />
-        </div>
-
-        <nav className={dataTableStyles.paginationPages} aria-label="Table pages">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <Dropdown
+          aria-label="Rows per page"
+          value={pageSize}
+          options={pageSizeOptions.map((option) => ({
+            label: `${option}`,
+            value: option,
+          }))}
+          onChange={(option) => onPageSizeChange?.(Number(option?.value))}
+          fullWidth={false}
+          wrapperClassName="w-fit! shrink-0"
+          className={`${dataTableStyles.field} min-w-27 whitespace-nowrap`}
+          menuPlacement="bottom"
+        />
+        <nav
+          className={dataTableStyles.paginationPages}
+          aria-label="Table pages"
+        >
           <button
             type="button"
             className={dataTableStyles.pageButton}

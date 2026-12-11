@@ -7,6 +7,7 @@ function Button({
   icon,
   iconPosition = "left",
   size = "md",
+  variant = "solid",
   loading = false,
   isLoading = false,
   loadingText,
@@ -15,11 +16,12 @@ function Button({
   type = "button",
   ...buttonProps
 }) {
+  const styles = variant === "outlined" ? buttonStyles.transparent : buttonStyles.solid;
   const isBusy = loading || isLoading;
   const content = isBusy && loadingText ? loadingText : (children ?? label);
   const displayedIcon = isBusy ? <FiLoader className="animate-spin" /> : icon;
   const iconElement = displayedIcon ? (
-    <span className={buttonStyles.solid.icon} aria-hidden="true">
+    <span className={styles.icon} aria-hidden="true">
       {displayedIcon}
     </span>
   ) : null;
@@ -32,8 +34,8 @@ function Button({
       disabled={disabled || isBusy}
       aria-busy={isBusy || undefined}
       className={cx(
-        buttonStyles.solid.base,
-        buttonStyles.solid.size[size] ?? buttonStyles.solid.size.md,
+        styles.base,
+        styles.size[size] ?? styles.size.md,
         className,
       )}
     >

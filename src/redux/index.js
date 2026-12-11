@@ -10,4 +10,5 @@ export {
   registerUser,
   resetPasswordUser,
   restoreSessionUser,
+  updateProfileUser,
 } from "./Thunks/Thunk.js";

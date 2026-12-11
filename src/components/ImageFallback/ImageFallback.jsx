@@ -7,6 +7,8 @@ export default function ImageFallback({
   className = "",
   imageClassName = "",
   fallbackClassName = "",
+  crossOrigin,
+  loading,
 }) {
   const [failedSrc, setFailedSrc] = useState(null);
 
@@ -22,6 +24,8 @@ export default function ImageFallback({
         <img
           src={src}
           alt=""
+          crossOrigin={crossOrigin}
+          loading={loading}
           onError={() => setFailedSrc(src)}
           className={cx("size-full object-cover", imageClassName)}
         />
