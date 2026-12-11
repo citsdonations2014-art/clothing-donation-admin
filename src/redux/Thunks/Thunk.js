@@ -1,5 +1,6 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
+import { createAction, createAsyncThunk } from "@reduxjs/toolkit";
 import {
+  changePassword,
   forgotPassword,
   login,
   logout,
@@ -71,13 +72,42 @@ const createAuthThunk = (type, request) =>
       }
     },
     {
-      condition: (_, { getState }) => !getState().auth.isLoading,
+      condition: (_, { getState }) => {
+        const { isLoading, isChangingPassword } = getState().auth;
+        return !isLoading && !isChangingPassword;
+      },
     },
   );
 
 export const registerUser = createAuthThunk("auth/register", register);
 export const loginUser = createAuthThunk("auth/login", login);
 export const logoutUser = createAuthThunk("auth/logout", logout);
+export const passwordChangeStarted = createAction("auth/passwordChangeStarted");
+export const passwordChangeFinished = createAction("auth/passwordChangeFinished");
+
+export const changePasswordUser = (passwords) => async (dispatch, getState) => {
+  const { loginData, isLoading, isChangingPassword } = getState().auth;
+  const userId = loginData?.user?.id;
+  if (!userId) throw new Error("Sign in to change your password.");
+  if (isLoading || isChangingPassword) {
+    throw new Error("Please wait for the current request to finish.");
+  }
+
+  dispatch(passwordChangeStarted());
+  let sessionEnded = false;
+  try {
+    const response = await changePassword(passwords, userId);
+    sessionEnded = true;
+    return response;
+  } catch (error) {
+    const failure = getErrorPayload(error);
+    sessionEnded = failure.status === 401;
+    throw failure;
+  } finally {
+    dispatch(passwordChangeFinished({ sessionEnded }));
+  }
+};
+
 export const updateProfileUser = createAsyncThunk(
   "auth/updateProfile",
   async (updates, { getState, rejectWithValue }) => {

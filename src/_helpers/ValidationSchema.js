@@ -63,7 +63,9 @@ export const resetPasswordValidationSchema = Yup.object({
 });
 
 export const changePasswordValidationSchema = Yup.object({
-  currentPassword: Yup.string().required("Current password is required."),
+  currentPassword: Yup.string()
+    .required("Current password is required.")
+    .max(128, "Current password must be at most 128 characters."),
   newPassword: strongPasswordSchema(),
   confirmPassword: confirmPasswordSchema("newPassword"),
 });

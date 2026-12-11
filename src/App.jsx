@@ -10,6 +10,7 @@ import { ToastProvider } from "./components/ui/Toast/Toast";
 import ChangePassword from "./pages/MyProfile/ChangePassword";
 import Profile from "./pages/MyProfile/Profile";
 import MyDonation from "./pages/MyDonation/MyDonation";
+import Tracking from "./pages/Tracking/Tracking";
 
 const authPage = (page) => <AuthLayout>{page}</AuthLayout>;
 
@@ -26,6 +27,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/my-donations" element={<MyDonation />} />
+          <Route path="/tracking" element={<Tracking />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
         <Route path="*" element={<Navigate to="/register" replace />} />

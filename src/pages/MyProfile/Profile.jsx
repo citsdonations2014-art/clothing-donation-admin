@@ -22,9 +22,8 @@ const unavailable = "—";
 const memberDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
 
 export default function Profile() {
-  const { loginData, sessionChecked, isUpdatingProfile } = useSelector(
-    (state) => state.auth,
-  );
+  const { loginData, sessionChecked, isChangingPassword, isUpdatingProfile } =
+    useSelector((state) => state.auth);
   const popupId = useId();
   const headingId = `${popupId}-heading`;
   const [activePopup, setActivePopup] = useState(null);
@@ -182,7 +181,7 @@ export default function Profile() {
           isOpen={activePopup !== null}
           onClose={closePopup}
           closeLabel={isEditing ? "Close edit profile" : "Close change password"}
-          closeDisabled={isEditing && isUpdatingProfile}
+          closeDisabled={isEditing ? isUpdatingProfile : isChangingPassword}
         >
           {isEditing ? (
             <EditProfile user={user} headingId={headingId} onClose={closePopup} />

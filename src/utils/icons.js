@@ -5,13 +5,17 @@ import { FaPhone } from "react-icons/fa6";
 import {
   FiBarChart2,
   FiBell,
+  FiGift,
   FiGrid,
   FiHeadphones,
+  FiHeart,
   FiLogOut,
   FiPackage,
   FiSettings,
+  FiTruck,
   FiUsers,
 } from "react-icons/fi";
+import { LuPackageCheck, LuShirt, LuWarehouse } from "react-icons/lu";
 
 export const ReactIcons = {
   User: FaUser,
@@ -27,4 +31,10 @@ export const ReactIcons = {
   Users: FiUsers,
   Settings: FiSettings,
   Support: FiHeadphones,
+  Gift: FiGift,
+  Heart: FiHeart,
+  Truck: FiTruck,
+  PackageCheck: LuPackageCheck,
+  Shirt: LuShirt,
+  Warehouse: LuWarehouse,
 };

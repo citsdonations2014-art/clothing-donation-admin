@@ -3,6 +3,8 @@ import {
   forgotPasswordUser,
   loginUser,
   logoutUser,
+  passwordChangeFinished,
+  passwordChangeStarted,
   registerUser,
   resetPasswordUser,
   restoreSessionUser,
@@ -11,6 +13,7 @@ import {
 
 const initialState = {
   isLoading: false,
+  isChangingPassword: false,
   isUpdatingProfile: false,
   isSuccess: false,
   error: null,
@@ -44,6 +47,15 @@ const setFulfilled = (state, action) => {
   state.isSuccess = true;
   state.error = null;
   state.successMessage = action.payload.message;
+};
+
+const setSignedOut = (state) => {
+  state.isLoading = false;
+  state.isSuccess = false;
+  state.error = null;
+  state.loginData = null;
+  state.successMessage = null;
+  state.sessionChecked = true;
 };
 
 const authSlice = createSlice({
@@ -101,15 +113,15 @@ const authSlice = createSlice({
         state.error = null;
         state.successMessage = null;
       })
-      .addCase(logoutUser.fulfilled, (state) => {
-        state.isLoading = false;
-        state.isSuccess = false;
-        state.error = null;
-        state.loginData = null;
-        state.successMessage = null;
-        state.sessionChecked = true;
-      })
+      .addCase(logoutUser.fulfilled, setSignedOut)
       .addCase(logoutUser.rejected, setRejected)
+      .addCase(passwordChangeStarted, (state) => {
+        state.isChangingPassword = true;
+      })
+      .addCase(passwordChangeFinished, (state, action) => {
+        state.isChangingPassword = false;
+        if (action.payload.sessionEnded) setSignedOut(state);
+      })
       .addCase(updateProfileUser.pending, (state) => {
         state.isUpdatingProfile = true;
       })

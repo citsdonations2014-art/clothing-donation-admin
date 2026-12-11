@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { FiCalendar } from "react-icons/fi";
+import { FiCalendar, FiMapPin } from "react-icons/fi";
 import { useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs.jsx";
-import { Badge, DataTable } from "@/components/Table";
+import { ActionButton, Badge, DataTable } from "@/components/Table";
 import PhotoPreview from "@/components/Table/PhotoPreview/PhotoPreview.jsx";
 import Loader from "@/components/ui/Loader/Loader.jsx";
 import {
   formatDateLabel,
   parseDateValue,
 } from "@/components/ui/DatePicker/dateUtils.js";
+import { formatDonationAmount } from "@/utils/donations.js";
 import AddDonation from "./AddDonation.jsx";
 import { donationImageProps, getMyDonations } from "./dataFromApi/donations.js";
 import { statuses } from "../../utils/staticData.js";
@@ -22,20 +23,24 @@ const statusOptions = Object.entries(statuses).map(([value, { label }]) => ({
   label,
 }));
 
-const quantityAndWeight = (row) => {
-  const collected =
-    row.collectedQuantity != null || row.collectedWeightKg != null;
-  const quantity = collected ? row.collectedQuantity : row.estimatedQuantity;
-  const weight = collected ? row.collectedWeightKg : row.estimatedWeightKg;
-  return [
-    quantity != null
-      ? `${quantity} ${quantity === 1 ? "item" : "items"}`
-      : null,
-    weight != null ? `${weight} kg` : null,
-  ]
-    .filter(Boolean)
-    .join(" / ");
-};
+function DonationActions({ reference }) {
+  const navigate = useNavigate();
+
+  return (
+    <ActionButton
+      ariaLabel={`Actions for ${reference}`}
+      actions={[
+        {
+          key: "tracking",
+          label: "Tracking",
+          icon: FiMapPin,
+          onClick: () =>
+            navigate(`/tracking?${new URLSearchParams({ reference })}`),
+        },
+      ]}
+    />
+  );
+}
 
 const columns = [
   {
@@ -55,7 +60,10 @@ const columns = [
     label: "Pickup Address",
     sortable: false,
     searchValue: (row) => [row.pickupAddress, row.pinCode].filter(Boolean),
-    cellClassName: "min-w-40 wrap-anywhere",
+    cellClassName: "min-w-40",
+    render: (value) => (
+      <span className="block max-w-80 wrap-anywhere">{value || "—"}</span>
+    ),
   },
   {
     key: "pickupDate",
@@ -79,10 +87,19 @@ const columns = [
   {
     key: "amount",
     label: "Quantity / Weight",
-    accessor: quantityAndWeight,
+    accessor: formatDonationAmount,
     sortable: false,
   },
-
+  {
+    key: "photoUrls",
+    label: "Photos",
+    sortable: false,
+    searchable: false,
+    exportable: false,
+    render: (urls) => (
+      <PhotoPreview urls={urls} limit={3} getImageProps={donationImageProps} />
+    ),
+  },
   {
     key: "status",
     label: "Status",
@@ -99,14 +116,13 @@ const columns = [
     ),
   },
   {
-    key: "photoUrls",
-    label: "Photos",
+    key: "actions",
+    label: "Actions",
+    align: "center",
     sortable: false,
     searchable: false,
     exportable: false,
-    render: (urls) => (
-      <PhotoPreview urls={urls} limit={urls?.length} getImageProps={donationImageProps} />
-    ),
+    render: (_, { reference }) => <DonationActions reference={reference} />,
   },
 ];
 
@@ -199,9 +215,11 @@ export default function MyDonation() {
       <Breadcrumbs
         title="My Donations"
         description="Track your clothing donations and pickups."
-        actions={isDonor && (
-          <AddDonation key={user.id} user={user} onCreated={refresh} />
-        )}
+        actions={
+          isDonor && (
+            <AddDonation key={user.id} user={user} onCreated={refresh} />
+          )
+        }
       />
       {isDonor ? (
         <DonationTable

@@ -12,7 +12,7 @@ export const donarItem = [
     label: "My Donations",
     icon: Donations,
   },
-  { id: "analytics", to: "/analytics", label: "Tracking", icon: FiMapPin },
+  { id: "tracking", to: "/tracking", label: "Tracking", icon: FiMapPin },
   { id: "profile", to: "/profile", label: "Profile", icon: Users },
   { id: "settings", to: "/settings", label: "Settings", icon: Settings },
   { id: "support", to: "/support", label: "Help & Support", icon: Support },

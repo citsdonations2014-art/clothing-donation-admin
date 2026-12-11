@@ -160,7 +160,7 @@ function Login() {
           size="sm"
           rounded="md"
           minLength={8}
-          maxLength={18}
+          maxLength={128}
           required
           showLengthCount={false}
           inputClassName="text-small placeholder:text-[var(--color-text-secondary)]"

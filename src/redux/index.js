@@ -4,6 +4,7 @@ export {
   clearRegistrationStatus,
 } from "./Slices/authSlice.js";
 export {
+  changePasswordUser,
   forgotPasswordUser,
   loginUser,
   logoutUser,

@@ -70,6 +70,23 @@ export function getMyDonations({ userId, signal }) {
   );
 }
 
+export function getMyDonation(reference, { userId, signal }) {
+  return withDonorSession(
+    async () => {
+      const { data } = await apiClient.get(
+        `/donations/${encodeURIComponent(reference)}`,
+        { signal, timeout: 10000 },
+      );
+      const donation = data?.data?.donation;
+      if (data?.success !== true || donation?.reference !== reference) {
+        throw new Error("The server returned an unexpected donation response.");
+      }
+      return donation;
+    },
+    { userId, signal },
+  );
+}
+
 export async function getPickupServiceAreas({ signal }) {
   requireApi();
   return fetchPages({

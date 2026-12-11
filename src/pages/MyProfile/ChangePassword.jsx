@@ -1,14 +1,31 @@
-import { Button, Input } from "@/components/ui";
+import { Button, Input, useToast } from "@/components/ui";
 import { useFormik } from "formik";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
 import { ReactIcons } from "@/utils/icons.js";
 import { changePasswordValidationSchema } from "@/_helpers/ValidationSchema.js";
+import { changePasswordUser, restoreSessionUser } from "@/redux";
 import logo from "../../assets/image/png/logo.png";
-import { Link } from "react-router-dom";
 
 const { Password } = ReactIcons;
 
 function ChangePassword({ inDialog = false, headingId }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const { loginData, sessionChecked, isLoading } = useSelector(
+    (state) => state.auth,
+  );
+  const user = loginData?.user;
   const Heading = inDialog ? "h2" : "h1";
+
+  useEffect(() => {
+    if (!inDialog && !user && !sessionChecked && !isLoading) {
+      dispatch(restoreSessionUser());
+    }
+  }, [dispatch, inDialog, isLoading, sessionChecked, user]);
+
   const formik = useFormik({
     initialValues: {
       currentPassword: "",
@@ -16,17 +33,41 @@ function ChangePassword({ inDialog = false, headingId }) {
       confirmPassword: "",
     },
     validationSchema: changePasswordValidationSchema,
-    onSubmit: (_values, { setStatus, setSubmitting }) => {
-      setStatus("Password updates will be available later.");
-      setSubmitting(false);
+    onSubmit: async (values, { resetForm, setErrors, setStatus }) => {
+      setStatus(undefined);
+      try {
+        const response = await dispatch(changePasswordUser(values));
+        resetForm();
+        toast.success(response.message);
+        navigate("/login", { replace: true });
+      } catch (error) {
+        if (error?.status === 401) {
+          resetForm();
+          toast.error("Your session has ended. Please sign in again.");
+          navigate("/login", { replace: true });
+          return;
+        }
+        const fieldErrors = error?.fieldErrors ?? {};
+        if (Object.keys(values).some((name) => fieldErrors[name])) {
+          setErrors(fieldErrors);
+        } else {
+          setStatus(
+            error?.message || "Unable to update your password. Please try again.",
+          );
+        }
+      }
     },
   });
 
   const fieldProps = (name) => ({
     name,
     value: formik.values[name],
-    onChange: formik.handleChange,
+    onChange: (event) => {
+      if (formik.status) formik.setStatus(undefined);
+      formik.handleChange(event);
+    },
     onBlur: formik.handleBlur,
+    disabled: formik.isSubmitting,
     error:
       formik.touched[name] && formik.errors[name]
         ? formik.errors[name]
@@ -51,71 +92,87 @@ function ChangePassword({ inDialog = false, headingId }) {
         </Heading>
       </header>
 
-      <form
-        className="grid grid-cols-1 min-w-0 gap-5"
-        noValidate
-        onSubmit={formik.handleSubmit}
-      >
-        <Input
-          id="change-current-password"
-          {...fieldProps("currentPassword")}
-          type="password"
-          autoComplete="current-password"
-          placeholder="Current Password"
-          leftIcon={<Password />}
-          leftIconClassName="text-[var(--color-primary)]"
-          size="sm"
-          minLength={8}
-          maxLength={18}
-          rounded="md"
-          required
-          showLengthCount={false}
-          inputClassName="text-small"
-        />
-        <Input
-          id="change-new-password"
-          {...fieldProps("newPassword")}
-          type="password"
-          autoComplete="new-password"
-          placeholder="New Password"
-          leftIcon={<Password />}
-          leftIconClassName="text-[var(--color-primary)]"
-          minLength={8}
-          maxLength={18}
-          size="sm"
-          rounded="md"
-          required
-          showLengthCount={false}
-          inputClassName="text-small"
-        />
-        <Input
-          id="change-confirm-password"
-          {...fieldProps("confirmPassword")}
-          type="password"
-          autoComplete="new-password"
-          placeholder="Confirm New Password"
-          leftIcon={<Password />}
-          leftIconClassName="text-[var(--color-primary)]"
-          minLength={8}
-          maxLength={128}
-          size="sm"
-          rounded="md"
-          required
-          showLengthCount={false}
-          inputClassName="text-small"
-        />
-        <Button type="submit" size="lg" className="w-full justify-center">
-          Update password
-        </Button>
-        {formik.status && (
-          <p
-            className="text-small text-[var(--color-text-secondary)]"
-            role="status"
+      {user ? (
+        <form
+          className="grid grid-cols-1 min-w-0 gap-5"
+          noValidate
+          onSubmit={formik.handleSubmit}
+        >
+          <Input
+            id="change-current-password"
+            {...fieldProps("currentPassword")}
+            type="password"
+            autoComplete="current-password"
+            placeholder="Current Password"
+            leftIcon={<Password />}
+            leftIconClassName="text-[var(--color-primary)]"
+            size="sm"
+            maxLength={128}
+            rounded="md"
+            required
+            showLengthCount={false}
+            inputClassName="text-small"
+          />
+          <Input
+            id="change-new-password"
+            {...fieldProps("newPassword")}
+            type="password"
+            autoComplete="new-password"
+            placeholder="New Password"
+            leftIcon={<Password />}
+            leftIconClassName="text-[var(--color-primary)]"
+            minLength={8}
+            maxLength={128}
+            size="sm"
+            rounded="md"
+            required
+            showLengthCount={false}
+            inputClassName="text-small"
+          />
+          <Input
+            id="change-confirm-password"
+            {...fieldProps("confirmPassword")}
+            type="password"
+            autoComplete="new-password"
+            placeholder="Confirm New Password"
+            leftIcon={<Password />}
+            leftIconClassName="text-[var(--color-primary)]"
+            minLength={8}
+            maxLength={128}
+            size="sm"
+            rounded="md"
+            required
+            showLengthCount={false}
+            inputClassName="text-small"
+          />
+          <Button
+            type="submit"
+            size="lg"
+            loading={formik.isSubmitting}
+            loadingText="Updating password..."
+            className="w-full justify-center"
           >
-            {formik.status}
-          </p>
-        )}
-      </form>
+            Update password
+          </Button>
+          {formik.status && (
+            <p
+              className="text-small text-[var(--error)]"
+              role="alert"
+            >
+              {formik.status}
+            </p>
+          )}
+        </form>
+      ) : (
+        <p
+          className="text-center text-small text-[var(--color-text-secondary)]"
+          role="status"
+        >
+          {sessionChecked
+            ? "Sign in to change your password."
+            : "Checking session…"}
+        </p>
+      )}
 
       {!inDialog && (
         <p className="mt-6 text-center text-small text-[var(--color-text-secondary)]">
